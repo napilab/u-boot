@@ -121,7 +121,7 @@ function gen_kfdt_node()
 
 function gen_bl31_node()
 {
-	${srctree}/arch/arm/mach-rockchip/decode_bl31.py
+	${srctree}/arch/arm/mach-rockchip/decode_bl31.py || exit 1
 
 	NUM=1
 	for ATF in `ls -1 -S bl31_0x*.bin`

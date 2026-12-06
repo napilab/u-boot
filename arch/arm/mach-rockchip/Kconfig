@@ -1134,6 +1134,12 @@ config ROCKCHIP_FIT_IMAGE_PACK
 	help
 	  This enable fit image pack of U-Boot and TEE, it's used for make.sh script.
 
+config ROCKCHIP_FIT_SKIP_OPTEE
+	bool "Omit OP-TEE from the U-Boot FIT"
+	depends on ROCKCHIP_FIT_IMAGE
+	help
+	  Omit tee.bin from the FIT generated with ARM Trusted Firmware.
+
 config ROCKCHIP_UART_MUX_SEL_M
 	int "UART mux select"
 	default 0
