@@ -252,18 +252,35 @@ int image_check_dcrc(const image_header_t *hdr)
  */
 ulong image_multi_count(const image_header_t *hdr)
 {
-	ulong i, count = 0;
-	uint32_t *size;
+	const uint32_t *sizes = (const uint32_t *)image_get_data(hdr);
+	ulong remaining = image_get_data_size(hdr);
+	ulong payload_size = 0;
+	ulong count = 0;
 
-	/* get start of the image payload, which in case of multi
-	 * component images that points to a table of component sizes */
-	size = (uint32_t *)image_get_data(hdr);
+	while (remaining >= sizeof(*sizes)) {
+		uint32_t size = uimage_to_cpu(sizes[count]);
+		ulong aligned_size = (payload_size + 3) & ~3UL;
 
-	/* count non empty slots */
-	for (i = 0; size[i] != IMAGE_PARAM_INVAL; ++i)
+		remaining -= sizeof(*sizes);
+		if (size == IMAGE_PARAM_INVAL)
+			return payload_size <= remaining ? count : 0;
+
+		/*
+		 * Rockchip allows empty components. A zero terminates a
+		 * standard table when the component data fills the image.
+		 */
+		if (!size && (payload_size == remaining ||
+			      aligned_size == remaining))
+			return count;
+
+		if (aligned_size > remaining || size > remaining - aligned_size)
+			return 0;
+
+		payload_size = aligned_size + size;
 		count++;
+	}
 
-	return count;
+	return 0;
 }
 
 /**

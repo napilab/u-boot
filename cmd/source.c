@@ -29,8 +29,9 @@ source (ulong addr, const char *fit_uname)
 	ulong		len;
 #if defined(CONFIG_IMAGE_FORMAT_LEGACY)
 	const image_header_t *hdr;
+	ulong script_addr;
 #endif
-	u32		*data;
+	const void *data;
 
 	void *buf;
 #if defined(CONFIG_FIT)
@@ -74,20 +75,13 @@ source (ulong addr, const char *fit_uname)
 			return 1;
 		}
 
-		/* get length of script */
-		data = (u32 *)image_get_data (hdr);
-
-		if ((len = uimage_to_cpu (*data)) == 0) {
-			puts ("Empty Script\n");
+		image_multi_getimg(hdr, 0, &script_addr, &len);
+		if (!len) {
+			puts("Empty or invalid script\n");
 			return 1;
 		}
 
-		/*
-		 * scripts are just multi-image files with one component, seek
-		 * past the zero-terminated sequence of image lengths to get
-		 * to the actual image data
-		 */
-		while (*data++ != IMAGE_PARAM_INVAL);
+		data = (const void *)script_addr;
 		break;
 #endif
 #if defined(CONFIG_FIT)
@@ -142,7 +136,7 @@ source (ulong addr, const char *fit_uname)
 			return 1;
 		}
 
-		data = (u32 *)fit_data;
+		data = fit_data;
 		len = (ulong)fit_len;
 		break;
 #endif
@@ -152,7 +146,7 @@ source (ulong addr, const char *fit_uname)
 	}
 
 	debug ("** Script length: %ld\n", len);
-	return run_command_list((char *)data, len, 0);
+	return run_command_list(data, len, 0);
 }
 
 /**************************************************/
