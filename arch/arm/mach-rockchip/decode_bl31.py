@@ -41,8 +41,8 @@ def generate_atf_binary(bl31_file_name):
             atf.write(data)
 
 def main():
-    bl31_elf="./bl31.elf"
-    generate_atf_binary(bl31_elf);
+    bl31_elf = os.environ.get("BL31") or "./bl31.elf"
+    generate_atf_binary(bl31_elf)
 
 if __name__ == "__main__":
     main()
